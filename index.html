@@ -1,0 +1,2115 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#090d14" />
+  <title>MOTORLAB PRO — Dashboard</title>
+  <style>
+    :root {
+      --bg: #090d14;
+      --panel: #111823;
+      --panel2: #151f2c;
+      --line: #253244;
+      --text: #edf4fc;
+      --muted: #91a0b3;
+      --blue: #2588ff;
+      --blue2: #56a6ff;
+      --green: #35c995;
+      --orange: #f2ad54;
+      --red: #ff6677;
+      --radius: 17px;
+      --shadow: 0 18px 50px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: radial-gradient(ellipse at 75% -15%, #142b46 0, transparent 42%), var(--bg);
+      color: var(--text);
+      font: 14px/1.5 Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif;
+      min-height: 100vh;
+    }
+
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+
+    .app {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 256px 1fr;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      background: rgba(11, 17, 26, 0.94);
+      border-right: 1px solid var(--line);
+      padding: 24px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 0 8px;
+    }
+
+    .logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #2c9aff, #1252b6);
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 16px;
+      color: #fff;
+      box-shadow: 0 8px 22px rgba(20, 117, 233, 0.35);
+      flex-shrink: 0;
+    }
+
+    .brand strong { letter-spacing: 1.5px; font-size: 15px; display: block; }
+    .brand small { display: block; color: var(--muted); font-size: 10px; letter-spacing: 2px; margin-top: 1px; }
+
+    .nav-label {
+      color: #65758a;
+      font-size: 10px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      padding: 0 12px;
+      margin: 2px 0 8px;
+    }
+
+    .nav { display: grid; gap: 5px; }
+
+    .nav button {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 12px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #aab8c9;
+      text-align: left;
+      border-radius: 11px;
+      transition: 0.18s ease;
+      font-weight: 500;
+    }
+
+    .nav button:hover {
+      background: #162232;
+      color: #fff;
+    }
+
+    .nav button.active {
+      background: linear-gradient(90deg, #173b65, #122338);
+      border-color: #24558b;
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .nav .ico {
+      width: 20px;
+      text-align: center;
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+
+    .side-bottom { margin-top: auto; }
+
+    .helpbox {
+      border: 1px solid var(--line);
+      background: linear-gradient(145deg, #142438, #101722);
+      padding: 14px;
+      border-radius: 14px;
+    }
+
+    .helpbox b { font-size: 12px; display: block; }
+    .helpbox p { font-size: 11px; color: var(--muted); margin: 5px 0 12px; line-height: 1.45; }
+
+    /* Main */
+    .main {
+      min-width: 0;
+      padding: 26px clamp(16px, 3vw, 40px) 44px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 26px;
+    }
+
+    .crumb { color: var(--muted); font-size: 12px; }
+    .crumb b { color: var(--text); font-weight: 600; }
+
+    .top-actions { display: flex; align-items: center; gap: 10px; }
+
+    .iconbtn, .avatar {
+      width: 38px;
+      height: 38px;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      background: #111a26;
+      color: #fff;
+      display: grid;
+      place-items: center;
+      transition: 0.15s ease;
+    }
+
+    .iconbtn:hover { background: #182538; border-color: #365070; }
+    .avatar { background: #183c62; border-color: #285c91; font-weight: 800; font-size: 12px; }
+
+    .profile { display: flex; align-items: center; gap: 10px; }
+    .profile span { font-size: 12px; line-height: 1.3; }
+    .profile small { display: block; color: var(--muted); font-size: 10px; }
+
+    .page { display: none; animation: fadeIn 0.2s ease; }
+    .page.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .page-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 22px;
+      flex-wrap: wrap;
+    }
+
+    .eyebrow {
+      color: var(--blue2);
+      font-size: 10px;
+      letter-spacing: 2px;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .page h1 {
+      font-size: clamp(24px, 3vw, 33px);
+      line-height: 1.15;
+      margin: 5px 0 6px;
+      letter-spacing: -0.7px;
+    }
+
+    .sub { color: var(--muted); margin: 0; font-size: 13px; }
+
+    /* Buttons */
+    .btn {
+      border: 1px solid #2d83dd;
+      background: linear-gradient(135deg, #2588ff, #1762c2);
+      color: #fff;
+      padding: 10px 15px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 13px;
+      box-shadow: 0 8px 22px rgba(20, 117, 233, 0.22);
+      transition: 0.16s ease;
+    }
+
+    .btn:hover { filter: brightness(1.1); }
+    .btn.secondary {
+      background: #141e2b;
+      border-color: var(--line);
+      box-shadow: none;
+      color: #dce8f6;
+      font-weight: 600;
+    }
+    .btn.secondary:hover { background: #1a283b; border-color: #354a66; }
+    .btn.danger {
+      background: #361b22;
+      border-color: #6b2b39;
+      color: #ff9eaa;
+      box-shadow: none;
+    }
+    .btn.danger:hover { background: #4a222c; }
+    .btn.small { padding: 6px 10px; font-size: 11px; border-radius: 8px; }
+
+    /* Cards & Stats */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .card {
+      background: linear-gradient(150deg, var(--panel2), var(--panel));
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .stat { padding: 18px; position: relative; overflow: hidden; }
+    .stat::after {
+      content: "";
+      position: absolute;
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      background: rgba(37, 136, 255, 0.06);
+      right: -28px;
+      top: -38px;
+      pointer-events: none;
+    }
+
+    .stat-top { display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: 12px; }
+    .stat-icon { color: var(--blue2); font-size: 17px; }
+    .stat-value { font-size: 30px; font-weight: 800; letter-spacing: -1px; margin: 10px 0 2px; }
+    .stat-foot { font-size: 11px; color: var(--muted); }
+    .positive { color: var(--green); font-weight: 600; }
+
+    .content-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(270px, 0.85fr);
+      gap: 16px;
+    }
+
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .service-card {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .service-card h3 { margin: 0; font-size: 16px; }
+    .service-card p { margin: 0; color: var(--muted); font-size: 12.5px; line-height: 1.5; flex: 1; }
+    .service-price { font-size: 18px; font-weight: 800; color: var(--blue2); }
+    .service-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-top: 12px; border-top: 1px solid #202c3b; }
+
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 17px 18px 12px;
+    }
+
+    .card-head h3 { margin: 0; font-size: 14px; }
+    .card-head p { margin: 3px 0 0; color: var(--muted); font-size: 11px; }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; white-space: nowrap; }
+
+    th {
+      text-align: left;
+      color: #718197;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      font-weight: 700;
+      padding: 12px 18px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    td {
+      padding: 13px 18px;
+      border-bottom: 1px solid #202c3b;
+      font-size: 12.5px;
+      vertical-align: middle;
+    }
+
+    tbody tr:last-child td { border-bottom: 0; }
+    tbody tr:hover { background: rgba(255, 255, 255, 0.025); }
+
+    .client { display: flex; align-items: center; gap: 10px; }
+    .initial {
+      width: 31px;
+      height: 31px;
+      border-radius: 9px;
+      background: #1b3551;
+      color: #8dc5ff;
+      display: grid;
+      place-items: center;
+      font-size: 11px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .client b { font-size: 12.5px; display: block; }
+    .client small { display: block; color: var(--muted); font-size: 10.5px; }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      border-radius: 30px;
+      padding: 4px 10px;
+      font-size: 10.5px;
+      font-weight: 700;
+      background: #203044;
+      color: #b9c9dc;
+    }
+
+    .pill.blue { background: #153b64; color: #8bc5ff; }
+    .pill.green { background: #123d34; color: #72e0ba; }
+    .pill.orange { background: #47351e; color: #ffd18d; }
+    .pill.red { background: #48252d; color: #ff9eaa; }
+
+    .status-select {
+      background: #0e1621;
+      border: 1px solid var(--line);
+      color: var(--text);
+      padding: 5px 8px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .status-select:focus { border-color: var(--blue2); }
+
+    .actions-cell { display: flex; align-items: center; gap: 7px; }
+
+    /* Activity & Quick Grid */
+    .activity { padding: 0 18px 15px; }
+    .activity-item {
+      display: flex;
+      gap: 11px;
+      padding: 12px 0;
+      border-bottom: 1px solid #202c3b;
+      align-items: flex-start;
+    }
+    .activity-item:last-child { border: 0; }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--blue);
+      margin-top: 6px;
+      box-shadow: 0 0 0 4px rgba(37, 136, 255, 0.14);
+      flex-shrink: 0;
+    }
+    .activity-item b { font-size: 12px; display: block; }
+    .activity-item p { margin: 2px 0 0; color: var(--muted); font-size: 11px; }
+    .activity-item time { margin-left: auto; color: #718197; font-size: 10px; white-space: nowrap; }
+
+    .quick-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      padding: 0 18px 18px;
+    }
+
+    .quick {
+      border: 1px solid var(--line);
+      background: #111b27;
+      border-radius: 12px;
+      padding: 13px;
+      text-align: left;
+      color: var(--text);
+      transition: 0.16s ease;
+    }
+    .quick:hover { border-color: #347fc5; background: #16283b; }
+    .quick span { display: block; font-size: 18px; margin-bottom: 7px; color: var(--blue2); }
+    .quick b { font-size: 11.5px; display: block; }
+    .quick small { display: block; color: var(--muted); font-size: 10px; margin-top: 3px; }
+
+    /* Agenda */
+    .agenda-list { display: grid; gap: 10px; padding: 0 18px 18px; }
+    .agenda-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #101925;
+      flex-wrap: wrap;
+    }
+    .datebox {
+      background: #183553;
+      color: #9bcfff;
+      border-radius: 9px;
+      padding: 7px 9px;
+      text-align: center;
+      min-width: 50px;
+      flex-shrink: 0;
+    }
+    .datebox b { display: block; font-size: 16px; line-height: 1.1; }
+    .datebox small { font-size: 9px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .agenda-info { min-width: 0; flex: 1; }
+    .agenda-info b { font-size: 13px; display: block; }
+    .agenda-info p { margin: 2px 0 0; color: var(--muted); font-size: 11.5px; }
+    .agenda-actions { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+
+    /* Toolbar & Forms */
+    .toolbar { display: flex; gap: 10px; align-items: center; margin-bottom: 14px; flex-wrap: wrap; }
+    .field {
+      background: #0e1621;
+      border: 1px solid var(--line);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 10px;
+      outline: none;
+      min-width: 0;
+      transition: 0.15s ease;
+    }
+    .field:focus { border-color: #328ce8; box-shadow: 0 0 0 3px rgba(37, 136, 255, 0.14); }
+    .search { min-width: 220px; flex: 1; }
+
+    .empty { padding: 34px 20px; text-align: center; color: var(--muted); font-size: 12.5px; }
+    .empty strong { display: block; color: var(--text); margin-bottom: 5px; font-size: 14px; }
+
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .form-group { display: grid; gap: 6px; }
+    .form-group label { font-size: 11.5px; color: #aab8c9; font-weight: 500; }
+    .form-group.full { grid-column: 1 / -1; }
+    .form-group textarea { min-height: 78px; resize: vertical; }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 5, 11, 0.8);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 40;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: min(560px, 100%);
+      max-height: 90vh;
+      overflow: auto;
+      background: #111a26;
+      border: 1px solid #30445d;
+      border-radius: 18px;
+      box-shadow: 0 25px 90px rgba(0, 0, 0, 0.7);
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 17px 20px;
+      border-bottom: 1px solid var(--line);
+    }
+    .modal-head h3 { margin: 0; font-size: 16px; }
+    .modal-body { padding: 19px 20px; }
+    .modal-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 0 20px 19px; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      background: #12312a;
+      border: 1px solid #28775f;
+      color: #b6f5dd;
+      padding: 12px 16px;
+      border-radius: 11px;
+      box-shadow: var(--shadow);
+      font-size: 12.5px;
+      font-weight: 600;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: 0.22s ease;
+      pointer-events: none;
+      z-index: 50;
+      max-width: calc(100vw - 44px);
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    .settings-note { padding: 14px 2px 0; color: var(--muted); font-size: 12px; max-width: 680px; }
+    .footer-note { margin-top: 24px; color: #617186; font-size: 11px; text-align: center; }
+
+    /* Assistant Atelier IA Widget */
+    .ai-fab {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      z-index: 45;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 18px;
+      border-radius: 999px;
+      border: 1px solid #3a95ff;
+      background: linear-gradient(135deg, #2588ff, #1454b8);
+      color: #fff;
+      font-weight: 700;
+      font-size: 13px;
+      box-shadow: 0 12px 34px rgba(20, 117, 233, 0.45);
+      transition: transform 0.18s ease, filter 0.18s ease;
+    }
+    .ai-fab:hover { transform: translateY(-2px); filter: brightness(1.08); }
+    .ai-fab-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #4ef2b8;
+      box-shadow: 0 0 0 4px rgba(78, 242, 184, 0.22);
+    }
+
+    .ai-panel {
+      position: fixed;
+      right: 22px;
+      bottom: 80px;
+      width: min(390px, calc(100vw - 24px));
+      height: min(560px, calc(100vh - 110px));
+      background: #0e1520;
+      border: 1px solid #2c415c;
+      border-radius: 18px;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.72);
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+      z-index: 46;
+      animation: fadeIn 0.2s ease;
+    }
+    .ai-panel.open { display: flex; }
+
+    .ai-head {
+      padding: 14px 16px;
+      background: linear-gradient(145deg, #152438, #101925);
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .ai-head-info { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .ai-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #2c9aff, #1252b6);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+    .ai-head-info b { display: block; font-size: 13px; line-height: 1.2; }
+    .ai-status { display: flex; align-items: center; gap: 6px; font-size: 10.5px; color: #72e0ba; margin-top: 2px; }
+    .ai-status::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #35c995;
+    }
+    .ai-head-actions { display: flex; align-items: center; gap: 6px; }
+    .ai-mini-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: #111b27;
+      color: var(--muted);
+      display: grid;
+      place-items: center;
+      font-size: 13px;
+    }
+    .ai-mini-btn:hover { color: #fff; border-color: #3d5a7e; background: #18273a; }
+
+    .ai-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .ai-msg {
+      max-width: 88%;
+      padding: 10px 12px;
+      border-radius: 13px;
+      font-size: 12.5px;
+      line-height: 1.48;
+      word-wrap: break-word;
+    }
+    .ai-msg.bot {
+      align-self: flex-start;
+      background: #151f2c;
+      border: 1px solid var(--line);
+      color: var(--text);
+      border-bottom-left-radius: 4px;
+    }
+    .ai-msg.user {
+      align-self: flex-end;
+      background: linear-gradient(135deg, #2588ff, #1762c2);
+      color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+    .ai-msg.alert {
+      border-color: #8f3344;
+      background: #2b141a;
+      color: #ffd4da;
+    }
+    .ai-msg small.note {
+      display: block;
+      margin-top: 6px;
+      font-size: 10.5px;
+      color: var(--muted);
+    }
+
+    .ai-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .ai-chip {
+      border: 1px solid #2b4a70;
+      background: #102033;
+      color: #9ed0ff;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      transition: 0.15s ease;
+    }
+    .ai-chip:hover { background: #183659; color: #fff; border-color: #4b9bff; }
+
+    .ai-slots {
+      display: grid;
+      gap: 6px;
+      margin-top: 9px;
+    }
+    .ai-slot-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid #2b5587;
+      background: #102238;
+      color: #e6f2ff;
+      font-size: 11.5px;
+      font-weight: 600;
+      text-align: left;
+      transition: 0.15s ease;
+    }
+    .ai-slot-btn:hover { background: #1a3a61; border-color: #56a6ff; }
+    .ai-slot-btn span:last-child { color: #7ac0ff; font-size: 11px; }
+
+    .ai-escalation {
+      margin-top: 9px;
+      padding: 10px;
+      border-radius: 11px;
+      border: 1px solid #355070;
+      background: #0d1624;
+      display: grid;
+      gap: 7px;
+      font-size: 11.5px;
+    }
+    .ai-escalation a {
+      color: #7cc2ff;
+      text-decoration: none;
+      font-weight: 700;
+    }
+    .ai-escalation a:hover { text-decoration: underline; }
+
+    .ai-typing {
+      align-self: flex-start;
+      padding: 9px 13px;
+      border-radius: 12px;
+      background: #151f2c;
+      border: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 11.5px;
+      font-style: italic;
+    }
+
+    .ai-input-bar {
+      padding: 10px 12px;
+      border-top: 1px solid var(--line);
+      background: #0b111a;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .ai-input-bar input {
+      flex: 1;
+      min-width: 0;
+      background: #111a26;
+      border: 1px solid var(--line);
+      color: var(--text);
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      outline: none;
+    }
+    .ai-input-bar input:focus { border-color: var(--blue2); }
+    .ai-send-btn {
+      padding: 9px 13px;
+      border-radius: 10px;
+      border: 1px solid #2d83dd;
+      background: linear-gradient(135deg, #2588ff, #1762c2);
+      color: #fff;
+      font-weight: 700;
+      font-size: 12.5px;
+      flex-shrink: 0;
+    }
+    .ai-send-btn:hover { filter: brightness(1.1); }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .app { grid-template-columns: 220px 1fr; }
+      .stats { grid-template-columns: repeat(2, 1fr); }
+      .content-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 720px) {
+      .app { display: block; }
+      .sidebar {
+        height: auto;
+        position: sticky;
+        top: 0;
+        z-index: 30;
+        padding: 12px 14px;
+        gap: 12px;
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .brand { padding: 0 2px; }
+      .nav-label, .side-bottom { display: none; }
+      .nav { display: flex; overflow-x: auto; padding-bottom: 2px; gap: 6px; }
+      .nav button { white-space: nowrap; padding: 8px 11px; font-size: 12px; }
+      .main { padding: 20px 14px 36px; }
+      .topbar { margin-bottom: 20px; }
+      .page-head { align-items: flex-start; flex-direction: column; }
+      .stats { gap: 10px; }
+      .stat { padding: 14px; }
+      .stat-value { font-size: 25px; }
+      .quick-grid { grid-template-columns: 1fr 1fr; }
+      .form-grid { grid-template-columns: 1fr; }
+      .form-group.full { grid-column: auto; }
+      .profile span { display: none; }
+      .ai-fab { right: 14px; bottom: 14px; padding: 11px 15px; font-size: 12px; }
+      .ai-panel { right: 12px; bottom: 68px; width: calc(100vw - 24px); height: min(520px, calc(100vh - 90px)); }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="logo">M</div>
+        <div>
+          <strong>MOTORLAB</strong>
+          <small>PRO WORKSPACE</small>
+        </div>
+      </div>
+
+      <div>
+        <div class="nav-label">Espace garage</div>
+        <nav class="nav" id="nav">
+          <button class="active" data-page="dashboard"><span class="ico">▦</span>Vue d'ensemble</button>
+          <button data-page="requests"><span class="ico">↗</span>Demandes reçues</button>
+          <button data-page="appointments"><span class="ico">▣</span>Rendez-vous</button>
+          <button data-page="customers"><span class="ico">♙</span>Clients &amp; véhicules</button>
+          <button data-page="quotes"><span class="ico">▤</span>Devis</button>
+          <button data-page="services"><span class="ico">⚙</span>Prestations</button>
+          <button data-page="settings"><span class="ico">☷</span>Paramètres</button>
+        </nav>
+      </div>
+
+      <div class="side-bottom">
+        <div class="helpbox">
+          <b>Besoin d'aide ?</b>
+          <p>Configure ton espace garage et centralise les demandes, devis et rendez-vous en un seul endroit.</p>
+          <button class="btn secondary small" onclick="showToast('Centre d’aide MOTORLAB Pro : bientôt disponible')">Centre d'aide ↗</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main">
+      <header class="topbar">
+        <div class="crumb">Espace professionnel / <b id="crumb">Vue d'ensemble</b></div>
+        <div class="top-actions">
+          <button class="iconbtn" title="Notifications" onclick="showToast('Aucune nouvelle notification')">🔔</button>
+          <div class="profile">
+            <div class="avatar" id="garageAvatar">GP</div>
+            <span>
+              <b id="garageNameTop">Garage Premium 83</b>
+              <small>Administrateur</small>
+            </span>
+          </div>
+        </div>
+      </header>
+
+      <!-- 1. VUE D'ENSEMBLE -->
+      <section class="page active" id="page-dashboard">
+        <div class="page-head">
+          <div>
+            <div class="eyebrow" id="todayLabel">Espace professionnel</div>
+            <h1>Bonjour, bienvenue 👋</h1>
+            <p class="sub">Voici l'activité de ton garage en temps réel.</p>
+          </div>
+          <button class="btn" onclick="openModal('requestModal')">＋ Nouvelle demande</button>
+        </div>
+
+        <div class="stats">
+          <div class="card stat">
+            <div class="stat-top"><span>Demandes à traiter</span><span class="stat-icon">↗</span></div>
+            <div class="stat-value" id="statRequests">0</div>
+            <div class="stat-foot"><span class="positive">Temps réel</span> dans la boîte</div>
+          </div>
+          <div class="card stat">
+            <div class="stat-top"><span>Rendez-vous à venir</span><span class="stat-icon">▣</span></div>
+            <div class="stat-value" id="statAppointments">0</div>
+            <div class="stat-foot">Planifiés à l'atelier</div>
+          </div>
+          <div class="card stat">
+            <div class="stat-top"><span>Devis en attente</span><span class="stat-icon">▤</span></div>
+            <div class="stat-value" id="statQuotes">0</div>
+            <div class="stat-foot">À préparer ou envoyés</div>
+          </div>
+          <div class="card stat">
+            <div class="stat-top"><span>Clients enregistrés</span><span class="stat-icon">♙</span></div>
+            <div class="stat-value" id="statCustomers">0</div>
+            <div class="stat-foot">Dans ton fichier client</div>
+          </div>
+        </div>
+
+        <div class="content-grid">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3>Dernières demandes</h3>
+                <p>Les demandes qui nécessitent ton attention</p>
+              </div>
+              <button class="btn secondary small" onclick="navigate('requests')">Tout voir →</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Client</th><th>Véhicule</th><th>Prestation</th><th>Statut</th></tr>
+                </thead>
+                <tbody id="recentRequests"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3>Activité récente</h3>
+                <p>Les dernières actions dans ton espace</p>
+              </div>
+            </div>
+            <div class="activity" id="activityFeed"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3>Accès rapides</h3>
+                <p>Les actions les plus utilisées</p>
+              </div>
+            </div>
+            <div class="quick-grid">
+              <button class="quick" onclick="openModal('requestModal')">
+                <span>＋</span>
+                <b>Ajouter une demande</b>
+                <small>Enregistrer un prospect</small>
+              </button>
+              <button class="quick" onclick="openModal('appointmentModal')">
+                <span>▣</span>
+                <b>Planifier un RDV</b>
+                <small>Ajouter à l'agenda</small>
+              </button>
+              <button class="quick" onclick="openModal('quoteModal')">
+                <span>▤</span>
+                <b>Créer un devis</b>
+                <small>Préparer une estimation</small>
+              </button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3>Prochains rendez-vous</h3>
+                <p>Ton agenda à venir</p>
+              </div>
+              <button class="btn secondary small" onclick="navigate('appointments')">Agenda →</button>
+            </div>
+            <div class="agenda-list" id="upcomingList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. DEMANDES REÇUES -->
+      <section class="page" id="page-requests">
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">Relation client</div>
+            <h1>Demandes reçues</h1>
+            <p class="sub">Centralise les demandes envoyées par tes clients et mets à jour leur statut.</p>
+          </div>
+          <button class="btn" onclick="openModal('requestModal')">＋ Ajouter une demande</button>
+        </div>
+
+        <div class="toolbar">
+          <input class="field search" id="requestSearch" placeholder="Rechercher un client, véhicule, prestation…" oninput="renderRequests()" />
+          <select class="field" id="requestFilter" onchange="renderRequests()">
+            <option value="">Tous les statuts</option>
+            <option value="À traiter">À traiter</option>
+            <option value="En cours">En cours</option>
+            <option value="Convertie">Convertie</option>
+          </select>
+        </div>
+
+        <div class="card table-wrap">
+          <table>
+            <thead>
+              <tr><th>Client</th><th>Véhicule</th><th>Prestation</th><th>Date</th><th>Statut</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="requestsTable"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 3. RENDEZ-VOUS -->
+      <section class="page" id="page-appointments">
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">Organisation</div>
+            <h1>Rendez-vous</h1>
+            <p class="sub">Visualise et organise les passages à l'atelier.</p>
+          </div>
+          <button class="btn" onclick="openModal('appointmentModal')">＋ Planifier un RDV</button>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h3>Agenda des rendez-vous</h3>
+              <p>Liste chronologique des passages prévus</p>
+            </div>
+            <span class="pill blue" id="appointmentCount">0 rendez-vous</span>
+          </div>
+          <div class="agenda-list" id="appointmentsList"></div>
+        </div>
+      </section>
+
+      <!-- 4. CLIENTS & VÉHICULES -->
+      <section class="page" id="page-customers">
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">Base de données</div>
+            <h1>Clients &amp; véhicules</h1>
+            <p class="sub">Retrouve les coordonnées et le véhicule de chacun de tes clients.</p>
+          </div>
+          <button class="btn" onclick="openModal('customerModal')">＋ Ajouter un client</button>
+        </div>
+
+        <div class="toolbar">
+          <input class="field search" id="customerSearch" placeholder="Rechercher par nom, e-mail, téléphone, véhicule…" oninput="renderCustomers()" />
+        </div>
+
+        <div class="card table-wrap">
+          <table>
+            <thead>
+              <tr><th>Client</th><th>Contact</th><th>Véhicule</th><th>Dernière visite</th></tr>
+            </thead>
+            <tbody id="customersTable"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 5. DEVIS -->
+      <section class="page" id="page-quotes">
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">Suivi commercial</div>
+            <h1>Devis</h1>
+            <p class="sub">Prépare et suis tes estimations de prestations.</p>
+          </div>
+          <button class="btn" onclick="openModal('quoteModal')">＋ Créer un devis</button>
+        </div>
+
+        <div class="card table-wrap">
+          <table>
+            <thead>
+              <tr><th>Référence</th><th>Client</th><th>Prestation</th><th>Montant estimé</th><th>Statut</th></tr>
+            </thead>
+            <tbody id="quotesTable"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 6. PRESTATIONS -->
+      <section class="page" id="page-services">
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">Catalogue commercial</div>
+            <h1>Prestations</h1>
+            <p class="sub">Présente les services proposés par ton garage.</p>
+          </div>
+          <button class="btn" onclick="openModal('serviceModal')">＋ Ajouter une prestation</button>
+        </div>
+
+        <div class="services-grid" id="servicesGrid"></div>
+      </section>
+
+      <!-- 7. PARAMÈTRES -->
+      <section class="page" id="page-settings">
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">Personnalisation</div>
+            <h1>Paramètres du garage</h1>
+            <p class="sub">Configure les informations affichées dans ton espace professionnel.</p>
+          </div>
+        </div>
+
+        <div class="card" style="max-width: 680px; padding: 22px;">
+          <div class="form-grid">
+            <div class="form-group full">
+              <label for="settingName">Nom du garage</label>
+              <input class="field" id="settingName" placeholder="Ex. Garage Premium 83" />
+            </div>
+            <div class="form-group">
+              <label for="settingEmail">Adresse e-mail</label>
+              <input class="field" id="settingEmail" type="email" placeholder="contact@garage.fr" />
+            </div>
+            <div class="form-group">
+              <label for="settingPhone">Téléphone</label>
+              <input class="field" id="settingPhone" placeholder="04 00 00 00 00" />
+            </div>
+            <div class="form-group full">
+              <label for="settingAddress">Adresse</label>
+              <input class="field" id="settingAddress" placeholder="Ville, France" />
+            </div>
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 18px; flex-wrap: wrap;">
+            <button class="btn secondary small" onclick="resetDemoData()">Réinitialiser les données démo</button>
+            <button class="btn" onclick="saveSettings()">Enregistrer les modifications</button>
+          </div>
+        </div>
+
+        <p class="settings-note">
+          Prototype fonctionnel : les données sont sauvegardées localement dans votre navigateur (<code>localStorage</code>).
+          Aucun compte serveur, envoi d'e-mail ou SMS n'est connecté pour le moment.
+        </p>
+      </section>
+
+      <div class="footer-note">MOTORLAB PRO · Prototype fonctionnel · Données de démonstration locales</div>
+    </main>
+  </div>
+
+  <!-- MODALES -->
+  <div class="modal-backdrop" id="requestModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Nouvelle demande</h3>
+        <button class="iconbtn" onclick="closeModal('requestModal')">✕</button>
+      </div>
+      <form id="requestForm">
+        <div class="modal-body">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Nom du client *</label>
+              <input class="field" name="name" required placeholder="Ex. Lucas Martin" />
+            </div>
+            <div class="form-group">
+              <label>Véhicule *</label>
+              <input class="field" name="vehicle" required placeholder="Ex. Audi A3 Sportback" />
+            </div>
+            <div class="form-group">
+              <label>Prestation demandée *</label>
+              <input class="field" name="service" required placeholder="Ex. Révision, Jantes…" />
+            </div>
+            <div class="form-group">
+              <label>Date de réception</label>
+              <input class="field" type="date" name="date" />
+            </div>
+            <div class="form-group full">
+              <label>Note</label>
+              <textarea class="field" name="note" placeholder="Informations complémentaires…"></textarea>
+            </div>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn secondary" onclick="closeModal('requestModal')">Annuler</button>
+          <button type="submit" class="btn">Enregistrer la demande</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="appointmentModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Planifier un rendez-vous</h3>
+        <button class="iconbtn" onclick="closeModal('appointmentModal')">✕</button>
+      </div>
+      <form id="appointmentForm">
+        <div class="modal-body">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Client *</label>
+              <input class="field" name="name" required placeholder="Ex. Hugo Petit" />
+            </div>
+            <div class="form-group">
+              <label>Véhicule</label>
+              <input class="field" name="vehicle" placeholder="Ex. BMW Série 1" />
+            </div>
+            <div class="form-group">
+              <label>Date *</label>
+              <input class="field" type="date" name="date" required />
+            </div>
+            <div class="form-group">
+              <label>Heure *</label>
+              <input class="field" type="time" name="time" required />
+            </div>
+            <div class="form-group full">
+              <label>Motif / Prestation *</label>
+              <input class="field" name="service" required placeholder="Ex. Entretien annuel" />
+            </div>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn secondary" onclick="closeModal('appointmentModal')">Annuler</button>
+          <button type="submit" class="btn">Ajouter à l'agenda</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="customerModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Ajouter un client</h3>
+        <button class="iconbtn" onclick="closeModal('customerModal')">✕</button>
+      </div>
+      <form id="customerForm">
+        <div class="modal-body">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Nom complet *</label>
+              <input class="field" name="name" required placeholder="Ex. Camille Laurent" />
+            </div>
+            <div class="form-group">
+              <label>E-mail</label>
+              <input class="field" type="email" name="email" placeholder="camille@email.fr" />
+            </div>
+            <div class="form-group">
+              <label>Téléphone</label>
+              <input class="field" name="phone" placeholder="06 00 00 00 00" />
+            </div>
+            <div class="form-group">
+              <label>Véhicule</label>
+              <input class="field" name="vehicle" placeholder="Ex. Golf 8 GTI" />
+            </div>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn secondary" onclick="closeModal('customerModal')">Annuler</button>
+          <button type="submit" class="btn">Enregistrer le client</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="quoteModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Créer une estimation</h3>
+        <button class="iconbtn" onclick="closeModal('quoteModal')">✕</button>
+      </div>
+      <form id="quoteForm">
+        <div class="modal-body">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Client *</label>
+              <input class="field" name="name" required placeholder="Ex. Emma Bernard" />
+            </div>
+            <div class="form-group">
+              <label>Prestation *</label>
+              <input class="field" name="service" required placeholder="Ex. Révision complète" />
+            </div>
+            <div class="form-group">
+              <label>Montant estimé (€) *</label>
+              <input class="field" type="number" min="0" step="0.01" name="amount" required placeholder="289" />
+            </div>
+            <div class="form-group">
+              <label>Statut</label>
+              <select class="field" name="status">
+                <option value="À préparer">À préparer</option>
+                <option value="Envoyé">Envoyé</option>
+                <option value="Accepté">Accepté</option>
+                <option value="Refusé">Refusé</option>
+              </select>
+            </div>
+          </div>
+          <p class="settings-note" style="padding: 12px 0 0;">
+            Cette estimation est enregistrée en interne dans le tableau de bord et n'est pas envoyée au client.
+          </p>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn secondary" onclick="closeModal('quoteModal')">Annuler</button>
+          <button type="submit" class="btn">Enregistrer le devis</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="serviceModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Ajouter une prestation</h3>
+        <button class="iconbtn" onclick="closeModal('serviceModal')">✕</button>
+      </div>
+      <form id="serviceForm">
+        <div class="modal-body">
+          <div class="form-grid">
+            <div class="form-group full">
+              <label>Nom de la prestation *</label>
+              <input class="field" name="name" required placeholder="Ex. Traitement céramique" />
+            </div>
+            <div class="form-group">
+              <label>Catégorie</label>
+              <input class="field" name="category" placeholder="Entretien, Esthétique…" />
+            </div>
+            <div class="form-group">
+              <label>Prix indicatif (€)</label>
+              <input class="field" name="price" type="text" placeholder="À partir de 149 € ou Sur devis" />
+            </div>
+            <div class="form-group full">
+              <label>Description</label>
+              <textarea class="field" name="description" placeholder="Détails inclus dans cette prestation…"></textarea>
+            </div>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn secondary" onclick="closeModal('serviceModal')">Annuler</button>
+          <button type="submit" class="btn">Ajouter la prestation</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- Assistant Atelier IA Widget -->
+  <button class="ai-fab" id="aiFab" type="button" onclick="toggleAiPanel()" aria-label="Ouvrir l'Assistant Atelier IA">
+    <span class="ai-fab-dot"></span>
+    <span>Assistant Atelier IA</span>
+  </button>
+
+  <section class="ai-panel" id="aiPanel" aria-label="Chat Assistant Atelier IA">
+    <div class="ai-head">
+      <div class="ai-head-info">
+        <div class="ai-avatar">IA</div>
+        <div>
+          <b>Assistant Atelier IA</b>
+          <div class="ai-status">En ligne · Connecté à l'agenda</div>
+        </div>
+      </div>
+      <div class="ai-head-actions">
+        <button class="ai-mini-btn" type="button" title="Effacer la conversation" onclick="resetAiChat()">↺</button>
+        <button class="ai-mini-btn" type="button" title="Fermer" onclick="toggleAiPanel(false)">✕</button>
+      </div>
+    </div>
+    <div class="ai-messages" id="aiMessages"></div>
+    <form class="ai-input-bar" id="aiForm">
+      <input id="aiInput" type="text" autocomplete="off" placeholder="Décrivez votre problème ou demandez un horaire…" />
+      <button class="ai-send-btn" type="submit">Envoyer</button>
+    </form>
+  </section>
+
+  <script>
+    const STORAGE_KEY = 'motorlabData_v2';
+    const $ = (s) => document.querySelector(s);
+    const today = () => new Date().toISOString().slice(0, 10);
+    const addDays = (days) => new Date(Date.now() + days * 86400000).toISOString().slice(0, 10);
+
+    const fmtDate = (d) => {
+      if (!d) return '—';
+      const parsed = new Date(d + 'T12:00:00');
+      if (isNaN(parsed)) return d;
+      return parsed.toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' });
+    };
+
+    const escapeHTML = (s) =>
+      String(s ?? '').replace(/[&<>"']/g, (c) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[c]));
+
+    const initials = (name) =>
+      String(name || '?')
+        .trim()
+        .split(/\s+/)
+        .slice(0, 2)
+        .map((p) => p[0] || '')
+        .join('')
+        .toUpperCase() || '?';
+
+    const createSeed = () => ({
+      settings: {
+        name: 'Garage Premium 83',
+        email: 'contact@garage-premium.fr',
+        phone: '04 94 00 00 00',
+        address: 'Toulon, France'
+      },
+      requests: [
+        { id: 1, name: 'Lucas Martin', vehicle: 'Audi A3 Sportback', service: 'Jantes & pneus', date: today(), status: 'À traiter', note: 'Souhaite un devis pour pack 19 pouces.' },
+        { id: 2, name: 'Emma Bernard', vehicle: 'Peugeot 308', service: 'Révision complète', date: today(), status: 'En cours', note: '' },
+        { id: 3, name: 'Hugo Petit', vehicle: 'BMW Série 1', service: 'Diagnostic électronique', date: today(), status: 'À traiter', note: 'Voyant moteur intermittent.' },
+        { id: 4, name: 'Sarah Garcia', vehicle: 'Mercedes Classe A', service: 'Polissage carrosserie', date: addDays(-1), status: 'Convertie', note: '' }
+      ],
+      appointments: [
+        { id: 1, name: 'Hugo Petit', vehicle: 'BMW Série 1', service: 'Diagnostic électronique', date: today(), time: '10:30' },
+        { id: 2, name: 'Emma Bernard', vehicle: 'Peugeot 308', service: 'Révision complète', date: today(), time: '14:00' },
+        { id: 3, name: 'Sarah Garcia', vehicle: 'Mercedes Classe A', service: 'Polissage carrosserie', date: addDays(1), time: '09:00' },
+        { id: 4, name: 'Lucas Martin', vehicle: 'Audi A3 Sportback', service: 'Montage jantes', date: addDays(2), time: '11:00' }
+      ],
+      customers: [
+        { id: 1, name: 'Lucas Martin', email: 'lucas.martin@email.fr', phone: '06 12 34 56 78', vehicle: 'Audi A3 Sportback', last: today() },
+        { id: 2, name: 'Emma Bernard', email: 'emma.bernard@email.fr', phone: '06 23 45 67 89', vehicle: 'Peugeot 308', last: addDays(-2) },
+        { id: 3, name: 'Hugo Petit', email: 'hugo.petit@email.fr', phone: '06 34 56 78 90', vehicle: 'BMW Série 1', last: addDays(-4) },
+        { id: 4, name: 'Sarah Garcia', email: 'sarah.garcia@email.fr', phone: '06 45 67 89 01', vehicle: 'Mercedes Classe A', last: addDays(-10) }
+      ],
+      quotes: [
+        { id: 1001, name: 'Emma Bernard', service: 'Révision complète', amount: 289, status: 'Envoyé' },
+        { id: 1002, name: 'Lucas Martin', service: 'Pack jantes 19"', amount: 640, status: 'À préparer' },
+        { id: 1003, name: 'Sarah Garcia', service: 'Polissage carrosserie', amount: 220, status: 'Accepté' }
+      ],
+      services: [
+        { id: 1, name: 'Révision & entretien', category: 'Entretien', price: 'À partir de 149 €', description: 'Vidange, remplacement des filtres et contrôles de sécurité complets.' },
+        { id: 2, name: 'Diagnostic électronique', category: 'Mécanique', price: 'À partir de 59 €', description: 'Lecture des codes défauts, diagnostic valise et rapport détaillé.' },
+        { id: 3, name: 'Polissage carrosserie', category: 'Esthétique', price: 'Sur devis', description: 'Correction des micro-rayures et protection brillante de la carrosserie.' },
+        { id: 4, name: 'Pack jantes & pneus', category: 'Personnalisation', price: 'À partir de 490 €', description: 'Conseil esthétique, montage et équilibrage sur mesure.' }
+      ],
+      activity: [
+        { title: 'Nouvelle demande reçue', detail: 'Lucas Martin · Audi A3 Sportback', time: '09:42' },
+        { title: 'Devis envoyé', detail: 'Emma Bernard · Révision complète', time: 'Hier' },
+        { title: 'Rendez-vous confirmé', detail: 'Hugo Petit · BMW Série 1', time: 'Hier' }
+      ]
+    });
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createSeed();
+        const parsed = JSON.parse(raw);
+        return { ...createSeed(), ...parsed };
+      } catch (e) {
+        return createSeed();
+      }
+    }
+
+    let data = loadData();
+    let toastTimer = null;
+
+    function save() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      } catch (e) {
+        showToast('Impossible de sauvegarder localement');
+      }
+      renderAll();
+    }
+
+    function addActivity(title, detail) {
+      const time = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+      data.activity.unshift({ title, detail, time });
+      data.activity = data.activity.slice(0, 6);
+    }
+
+    function showToast(msg) {
+      const t = $('#toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+    }
+
+    const PAGE_TITLES = {
+      dashboard: "Vue d'ensemble",
+      requests: 'Demandes reçues',
+      appointments: 'Rendez-vous',
+      customers: 'Clients & véhicules',
+      quotes: 'Devis',
+      services: 'Prestations',
+      settings: 'Paramètres'
+    };
+
+    function navigate(page) {
+      document.querySelectorAll('.page').forEach((p) => p.classList.remove('active'));
+      const target = $('#page-' + page);
+      if (target) target.classList.add('active');
+      document.querySelectorAll('#nav button').forEach((b) => {
+        b.classList.toggle('active', b.dataset.page === page);
+      });
+      $('#crumb').textContent = PAGE_TITLES[page] || page;
+    }
+
+    function openModal(id) {
+      const el = $('#' + id);
+      if (el) el.classList.add('open');
+    }
+
+    function closeModal(id) {
+      const el = $('#' + id);
+      if (el) el.classList.remove('open');
+    }
+
+    function statusPillClass(status) {
+      if (status === 'À traiter' || status === 'À préparer') return 'orange';
+      if (status === 'En cours' || status === 'Envoyé') return 'blue';
+      if (status === 'Convertie' || status === 'Accepté') return 'green';
+      if (status === 'Refusé') return 'red';
+      return '';
+    }
+
+    // Renders
+    function renderHeaderAndStats() {
+      const s = data.settings || {};
+      const name = s.name || 'Garage Premium 83';
+      $('#garageNameTop').textContent = name;
+      $('#garageAvatar').textContent = initials(name);
+
+      $('#settingName').value = name;
+      $('#settingEmail').value = s.email || '';
+      $('#settingPhone').value = s.phone || '';
+      $('#settingAddress').value = s.address || '';
+
+      $('#statRequests').textContent = data.requests.filter((r) => r.status === 'À traiter').length;
+      $('#statAppointments').textContent = data.appointments.length;
+      $('#statQuotes').textContent = data.quotes.filter((q) => q.status === 'À préparer' || q.status === 'Envoyé').length;
+      $('#statCustomers').textContent = data.customers.length;
+
+      const dayStr = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+      $('#todayLabel').textContent = dayStr + ' · espace professionnel';
+    }
+
+    function renderDashboard() {
+      const recent = data.requests.slice(0, 4);
+      $('#recentRequests').innerHTML = recent.length
+        ? recent.map((r) => `
+          <tr>
+            <td>
+              <div class="client">
+                <div class="initial">${escapeHTML(initials(r.name))}</div>
+                <div><b>${escapeHTML(r.name)}</b><small>${fmtDate(r.date)}</small></div>
+              </div>
+            </td>
+            <td>${escapeHTML(r.vehicle)}</td>
+            <td>${escapeHTML(r.service)}</td>
+            <td><span class="pill ${statusPillClass(r.status)}">${escapeHTML(r.status)}</span></td>
+          </tr>
+        `).join('')
+        : '<tr><td colspan="4" class="empty">Aucune demande enregistrée.</td></tr>';
+
+      $('#activityFeed').innerHTML = (data.activity || []).length
+        ? data.activity.map((a) => `
+          <div class="activity-item">
+            <span class="dot"></span>
+            <div><b>${escapeHTML(a.title)}</b><p>${escapeHTML(a.detail)}</p></div>
+            <time>${escapeHTML(a.time)}</time>
+          </div>
+        `).join('')
+        : '<div class="empty">Aucune activité récente.</div>';
+
+      const upcoming = [...data.appointments]
+        .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time))
+        .slice(0, 3);
+
+      $('#upcomingList').innerHTML = upcoming.length
+        ? upcoming.map((a) => renderAgendaItem(a, false)).join('')
+        : '<div class="empty">Aucun rendez-vous planifié.</div>';
+    }
+
+    function renderAgendaItem(a, withDelete) {
+      const d = a.date ? new Date(a.date + 'T12:00:00') : new Date();
+      const day = isNaN(d) ? '—' : String(d.getDate()).padStart(2, '0');
+      const month = isNaN(d) ? '' : d.toLocaleDateString('fr-FR', { month: 'short' }).replace('.', '');
+      return `
+        <div class="agenda-row">
+          <div class="datebox"><b>${day}</b><small>${month}</small></div>
+          <div class="agenda-info">
+            <b>${escapeHTML(a.name)} · ${escapeHTML(a.service)}</b>
+            <p>${escapeHTML(a.vehicle || 'Véhicule non précisé')} — ${escapeHTML(a.time || '')}</p>
+          </div>
+          <div class="agenda-actions">
+            <span class="pill blue">${escapeHTML(a.time || '—')}</span>
+            ${withDelete ? `<button class="btn danger small" onclick="deleteAppointment(${a.id})">Supprimer</button>` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderRequests() {
+      const q = ($('#requestSearch').value || '').toLowerCase().trim();
+      const filter = $('#requestFilter').value;
+      const list = data.requests.filter((r) => {
+        const matchText = !q || [r.name, r.vehicle, r.service, r.note].some((v) => String(v || '').toLowerCase().includes(q));
+        const matchStatus = !filter || r.status === filter;
+        return matchText && matchStatus;
+      });
+
+      $('#requestsTable').innerHTML = list.length
+        ? list.map((r) => `
+          <tr>
+            <td>
+              <div class="client">
+                <div class="initial">${escapeHTML(initials(r.name))}</div>
+                <div><b>${escapeHTML(r.name)}</b><small>${escapeHTML(r.note || 'Demande client')}</small></div>
+              </div>
+            </td>
+            <td>${escapeHTML(r.vehicle)}</td>
+            <td>${escapeHTML(r.service)}</td>
+            <td>${fmtDate(r.date)}</td>
+            <td>
+              <select class="status-select" onchange="updateRequestStatus(${r.id}, this.value)">
+                <option value="À traiter" ${r.status === 'À traiter' ? 'selected' : ''}>À traiter</option>
+                <option value="En cours" ${r.status === 'En cours' ? 'selected' : ''}>En cours</option>
+                <option value="Convertie" ${r.status === 'Convertie' ? 'selected' : ''}>Convertie</option>
+              </select>
+            </td>
+            <td>
+              <div class="actions-cell">
+                <button class="btn danger small" onclick="deleteRequest(${r.id})">Supprimer</button>
+              </div>
+            </td>
+          </tr>
+        `).join('')
+        : '<tr><td colspan="6" class="empty"><strong>Aucune demande trouvée</strong>Modifiez votre recherche ou ajoutez une nouvelle demande.</td></tr>';
+    }
+
+    function renderAppointments() {
+      const sorted = [...data.appointments].sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+      $('#appointmentCount').textContent = `${sorted.length} rendez-vous`;
+      $('#appointmentsList').innerHTML = sorted.length
+        ? sorted.map((a) => renderAgendaItem(a, true)).join('')
+        : '<div class="empty"><strong>Agenda vide</strong>Planifiez un premier rendez-vous avec le bouton en haut à droite.</div>';
+    }
+
+    function renderCustomers() {
+      const q = ($('#customerSearch').value || '').toLowerCase().trim();
+      const list = data.customers.filter((c) => {
+        return !q || [c.name, c.email, c.phone, c.vehicle].some((v) => String(v || '').toLowerCase().includes(q));
+      });
+
+      $('#customersTable').innerHTML = list.length
+        ? list.map((c) => `
+          <tr>
+            <td>
+              <div class="client">
+                <div class="initial">${escapeHTML(initials(c.name))}</div>
+                <div><b>${escapeHTML(c.name)}</b></div>
+              </div>
+            </td>
+            <td>
+              <div>${escapeHTML(c.email || '—')}</div>
+              <small style="color:var(--muted)">${escapeHTML(c.phone || '—')}</small>
+            </td>
+            <td>${escapeHTML(c.vehicle || '—')}</td>
+            <td>${fmtDate(c.last)}</td>
+          </tr>
+        `).join('')
+        : '<tr><td colspan="4" class="empty"><strong>Aucun client trouvé</strong>Essayez un autre mot-clé ou ajoutez un client.</td></tr>';
+    }
+
+    function renderQuotes() {
+      $('#quotesTable').innerHTML = data.quotes.length
+        ? data.quotes.map((q) => `
+          <tr>
+            <td><b style="color:var(--blue2)">#DEV-${escapeHTML(q.id)}</b></td>
+            <td>${escapeHTML(q.name)}</td>
+            <td>${escapeHTML(q.service)}</td>
+            <td><b>${Number(q.amount || 0).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €</b></td>
+            <td>
+              <select class="status-select" onchange="updateQuoteStatus(${q.id}, this.value)">
+                <option value="À préparer" ${q.status === 'À préparer' ? 'selected' : ''}>À préparer</option>
+                <option value="Envoyé" ${q.status === 'Envoyé' ? 'selected' : ''}>Envoyé</option>
+                <option value="Accepté" ${q.status === 'Accepté' ? 'selected' : ''}>Accepté</option>
+                <option value="Refusé" ${q.status === 'Refusé' ? 'selected' : ''}>Refusé</option>
+              </select>
+            </td>
+          </tr>
+        `).join('')
+        : '<tr><td colspan="5" class="empty">Aucun devis enregistré.</td></tr>';
+    }
+
+    function renderServices() {
+      $('#servicesGrid').innerHTML = data.services.length
+        ? data.services.map((s) => `
+          <div class="card service-card">
+            <div><span class="pill blue">${escapeHTML(s.category || 'Service')}</span></div>
+            <h3>${escapeHTML(s.name)}</h3>
+            <p>${escapeHTML(s.description || 'Prestation personnalisable par votre garage.')}</p>
+            <div class="service-foot">
+              <div class="service-price">${escapeHTML(s.price || 'Sur devis')}</div>
+              <button class="btn danger small" onclick="deleteService(${s.id})">Supprimer</button>
+            </div>
+          </div>
+        `).join('')
+        : '<div class="card empty" style="grid-column:1/-1"><strong>Aucune prestation</strong>Ajoutez votre première prestation au catalogue.</div>';
+    }
+
+    function renderAll() {
+      renderHeaderAndStats();
+      renderDashboard();
+      renderRequests();
+      renderAppointments();
+      renderCustomers();
+      renderQuotes();
+      renderServices();
+    }
+
+    // Actions
+    function updateRequestStatus(id, status) {
+      const item = data.requests.find((r) => r.id === id);
+      if (!item) return;
+      item.status = status;
+      addActivity('Statut de demande mis à jour', `${item.name} → ${status}`);
+      save();
+      showToast(`Demande de ${item.name} passée en « ${status} »`);
+    }
+
+    function deleteRequest(id) {
+      const item = data.requests.find((r) => r.id === id);
+      data.requests = data.requests.filter((r) => r.id !== id);
+      if (item) addActivity('Demande supprimée', `${item.name} · ${item.service}`);
+      save();
+      showToast('Demande supprimée');
+    }
+
+    function deleteAppointment(id) {
+      data.appointments = data.appointments.filter((a) => a.id !== id);
+      save();
+      showToast('Rendez-vous supprimé');
+    }
+
+    function updateQuoteStatus(id, status) {
+      const item = data.quotes.find((q) => q.id === id);
+      if (!item) return;
+      item.status = status;
+      addActivity('Statut devis modifié', `#DEV-${id} → ${status}`);
+      save();
+      showToast(`Devis #DEV-${id} : ${status}`);
+    }
+
+    function deleteService(id) {
+      data.services = data.services.filter((s) => s.id !== id);
+      save();
+      showToast('Prestation supprimée');
+    }
+
+    function saveSettings() {
+      const name = $('#settingName').value.trim() || 'Garage Premium 83';
+      data.settings = {
+        name,
+        email: $('#settingEmail').value.trim(),
+        phone: $('#settingPhone').value.trim(),
+        address: $('#settingAddress').value.trim()
+      };
+      addActivity('Paramètres mis à jour', name);
+      save();
+      showToast('Paramètres enregistrés');
+    }
+
+    function resetDemoData() {
+      data = createSeed();
+      save();
+      showToast('Données de démonstration réinitialisées');
+    }
+
+    // Events
+    document.querySelectorAll('#nav button').forEach((btn) => {
+      btn.addEventListener('click', () => navigate(btn.dataset.page));
+    });
+
+    document.querySelectorAll('.modal-backdrop').forEach((backdrop) => {
+      backdrop.addEventListener('click', (e) => {
+        if (e.target === backdrop) backdrop.classList.remove('open');
+      });
+    });
+
+    $('#requestForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const item = {
+        id: Date.now(),
+        name: fd.get('name').trim(),
+        vehicle: fd.get('vehicle').trim(),
+        service: fd.get('service').trim(),
+        date: fd.get('date') || today(),
+        status: 'À traiter',
+        note: fd.get('note').trim()
+      };
+      data.requests.unshift(item);
+      addActivity('Nouvelle demande reçue', `${item.name} · ${item.vehicle}`);
+      e.target.reset();
+      closeModal('requestModal');
+      save();
+      showToast('Nouvelle demande enregistrée');
+    });
+
+    $('#appointmentForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const item = {
+        id: Date.now(),
+        name: fd.get('name').trim(),
+        vehicle: fd.get('vehicle').trim(),
+        date: fd.get('date'),
+        time: fd.get('time'),
+        service: fd.get('service').trim()
+      };
+      data.appointments.push(item);
+      addActivity('Rendez-vous planifié', `${item.name} · ${item.time}`);
+      e.target.reset();
+      closeModal('appointmentModal');
+      save();
+      showToast('Rendez-vous ajouté à l’agenda');
+    });
+
+    $('#customerForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const item = {
+        id: Date.now(),
+        name: fd.get('name').trim(),
+        email: fd.get('email').trim(),
+        phone: fd.get('phone').trim(),
+        vehicle: fd.get('vehicle').trim(),
+        last: today()
+      };
+      data.customers.unshift(item);
+      addActivity('Nouveau client ajouté', `${item.name} · ${item.vehicle || 'Véhicule à préciser'}`);
+      e.target.reset();
+      closeModal('customerModal');
+      save();
+      showToast('Client enregistré');
+    });
+
+    $('#quoteForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const nextId = data.quotes.length ? Math.max(...data.quotes.map((q) => Number(q.id) || 1000)) + 1 : 1001;
+      const item = {
+        id: nextId,
+        name: fd.get('name').trim(),
+        service: fd.get('service').trim(),
+        amount: parseFloat(fd.get('amount')) || 0,
+        status: fd.get('status') || 'À préparer'
+      };
+      data.quotes.unshift(item);
+      addActivity('Devis créé', `#DEV-${item.id} · ${item.name}`);
+      e.target.reset();
+      closeModal('quoteModal');
+      save();
+      showToast(`Devis #DEV-${item.id} créé`);
+    });
+
+    $('#serviceForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const priceVal = (fd.get('price') || '').trim();
+      const item = {
+        id: Date.now(),
+        name: fd.get('name').trim(),
+        category: fd.get('category').trim() || 'Entretien',
+        price: priceVal || 'Sur devis',
+        description: fd.get('description').trim()
+      };
+      data.services.push(item);
+      addActivity('Prestation ajoutée', item.name);
+      e.target.reset();
+      closeModal('serviceModal');
+      save();
+      showToast('Prestation ajoutée au catalogue');
+    });
+
+    // Init
+    renderAll();
+
+    // ================= ASSISTANT ATELIER IA =================
+    let aiFallbackCount = 0;
+    let aiOpen = false;
+    const STANDARD_SLOTS = ['09:00', '10:30', '14:00', '16:00'];
+
+    function toggleAiPanel(forceState) {
+      aiOpen = typeof forceState === 'boolean' ? forceState : !aiOpen;
+      $('#aiPanel').classList.toggle('open', aiOpen);
+      if (aiOpen && !$('#aiMessages').children.length) {
+        initAiWelcome();
+      }
+      if (aiOpen) {
+        setTimeout(() => $('#aiInput').focus(), 120);
+      }
+    }
+
+    function appendAiMsg(html, type = 'bot') {
+      const box = $('#aiMessages');
+      const div = document.createElement('div');
+      div.className = 'ai-msg ' + type;
+      div.innerHTML = html;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+      return div;
+    }
+
+    function getGarageContact() {
+      const s = data.settings || {};
+      return {
+        name: s.name || 'Garage Premium 83',
+        phone: s.phone || '04 94 00 00 00',
+        email: s.email || 'contact@garage-premium.fr',
+        telHref: 'tel:' + String(s.phone || '0494000000').replace(/[^+\d]/g, '')
+      };
+    }
+
+    function getAvailableSlots(limit = 3) {
+      const busy = new Set(
+        (data.appointments || []).map((a) => `${a.date}|${a.time}`)
+      );
+      const found = [];
+      for (let d = 0; d < 7 && found.length < limit; d++) {
+        const dateStr = addDays(d);
+        for (const time of STANDARD_SLOTS) {
+          if (!busy.has(`${dateStr}|${time}`)) {
+            found.push({ date: dateStr, time, label: `${fmtDate(dateStr)} à ${time}` });
+            if (found.length >= limit) break;
+          }
+        }
+      }
+      return found;
+    }
+
+    function findServiceByKeywords(keywords) {
+      const services = data.services || [];
+      return (
+        services.find((s) =>
+          keywords.some((kw) =>
+            (s.name + ' ' + (s.category || '') + ' ' + (s.description || ''))
+              .toLowerCase()
+              .includes(kw)
+          )
+        ) || null
+      );
+    }
+
+    function buildEscalationCard() {
+      const c = getGarageContact();
+      return `
+        <div class="ai-escalation">
+          <div><b>Contacter ${escapeHTML(c.name)}</b></div>
+          <div>📞 Téléphone : <a href="${escapeHTML(c.telHref)}">${escapeHTML(c.phone)}</a></div>
+          <div>✉️ E-mail : <a href="mailto:${escapeHTML(c.email)}">${escapeHTML(c.email)}</a></div>
+          <button type="button" class="btn secondary small" onclick="openModal('requestModal'); toggleAiPanel(false);">
+            ＋ Ouvrir une demande manuelle
+          </button>
+        </div>
+      `;
+    }
+
+    function buildSlotButtons(serviceName, slots) {
+      if (!slots.length) return '<small class="note">Aucun créneau libre trouvé sur les 7 prochains jours.</small>';
+      return `
+        <div class="ai-slots">
+          ${slots
+            .map(
+              (sl) => `
+            <button type="button" class="ai-slot-btn" onclick="bookAiSlot('${escapeHTML(serviceName)}', '${sl.date}', '${sl.time}')">
+              <span>📅 ${escapeHTML(sl.label)}</span>
+              <span>Réserver →</span>
+            </button>
+          `
+            )
+            .join('')}
+        </div>
+      `;
+    }
+
+    function bookAiSlot(serviceName, date, time) {
+      const req = {
+        id: Date.now(),
+        name: 'Client Chat IA',
+        vehicle: 'À préciser',
+        service: serviceName,
+        date,
+        status: 'À traiter',
+        note: `Pré-réservé via l'Assistant Atelier IA pour le ${fmtDate(date)} à ${time}.`
+      };
+      data.requests.unshift(req);
+      data.appointments.push({
+        id: Date.now() + 1,
+        name: 'Client Chat IA',
+        vehicle: 'À préciser',
+        service: serviceName,
+        date,
+        time
+      });
+      addActivity('Demande créée via IA', `${serviceName} · ${fmtDate(date)} à ${time}`);
+      save();
+      showToast(`Demande & RDV ajoutés : ${fmtDate(date)} à ${time}`);
+      appendAiMsg(
+        `✅ C'est noté ! J'ai enregistré votre demande pour <b>${escapeHTML(serviceName)}</b> le <b>${escapeHTML(fmtDate(date))} à ${escapeHTML(time)}</b>.<br/>Elle apparaît maintenant dans <b>Demandes reçues</b> et dans l'<b>Agenda</b>.`
+      );
+    }
+
+    function initAiWelcome() {
+      aiFallbackCount = 0;
+      $('#aiMessages').innerHTML = '';
+      const c = getGarageContact();
+      appendAiMsg(
+        `Bonjour ! Je suis l'assistant de <b>${escapeHTML(c.name)}</b>.<br/>Expliquez-moi votre souci ou choisissez un sujet rapide ci-dessous :
+        <div class="ai-chips">
+          <button type="button" class="ai-chip" onclick="sendAiQuick('Voyant moteur allumé')">Voyant moteur allumé</button>
+          <button type="button" class="ai-chip" onclick="sendAiQuick('Mes freins sifflent')">Mes freins sifflent</button>
+          <button type="button" class="ai-chip" onclick="sendAiQuick('Révision complète')">Révision complète</button>
+          <button type="button" class="ai-chip" onclick="sendAiQuick('Pack jantes / esthétique')">Pack jantes / esthétique</button>
+          <button type="button" class="ai-chip" onclick="sendAiQuick('Voir les horaires libres')">Voir les horaires libres</button>
+          <button type="button" class="ai-chip" onclick="sendAiQuick('Problème inconnu / parler à un humain')">Parler à un humain</button>
+        </div>`
+      );
+    }
+
+    function resetAiChat() {
+      initAiWelcome();
+      showToast('Conversation réinitialisée');
+    }
+
+    function sendAiQuick(text) {
+      $('#aiInput').value = text;
+      handleAiSubmit(text);
+    }
+
+    function handleAiSubmit(rawText) {
+      const text = rawText.trim();
+      if (!text) return;
+      $('#aiInput').value = '';
+      appendAiMsg(escapeHTML(text), 'user');
+
+      const typing = document.createElement('div');
+      typing.className = 'ai-typing';
+      typing.textContent = 'Analyse du problème et vérification de l’agenda…';
+      $('#aiMessages').appendChild(typing);
+      $('#aiMessages').scrollTop = $('#aiMessages').scrollHeight;
+
+      setTimeout(() => {
+        typing.remove();
+        replyWithAiLogic(text);
+      }, 420);
+    }
+
+    function replyWithAiLogic(text) {
+      const t = text.toLowerCase();
+      const slots = getAvailableSlots(3);
+      const c = getGarageContact();
+
+      // 1. Alerte sécurité routière critique
+      if (/(fum[ée]e|fuite|plus de frein|frein.*bloqu|direction bloqu|incendie|br[uû]l[ée]|accident|dangereu)/.test(t)) {
+        aiFallbackCount = 0;
+        appendAiMsg(
+          `⚠️ <b>Alerte sécurité</b> : par précaution, immobilisez votre véhicule dans un endroit sûr et ne reprenez pas la route.<br/>Contactez immédiatement l'atelier :${buildEscalationCard()}`,
+          'bot alert'
+        );
+        return;
+      }
+
+      // 2. Demande humaine explicite
+      if (/(humain|appel|t[ée]l[ée]phone|num[ée]ro|parler [àa]|inconnu|compliqu[ée])/.test(t)) {
+        aiFallbackCount = 0;
+        appendAiMsg(
+          `Bien sûr, voici les coordonnées directes de <b>${escapeHTML(c.name)}</b> pour échanger avec un conseiller :${buildEscalationCard()}`
+        );
+        return;
+      }
+
+      // 3. Horaires libres uniquement
+      if (/(horaire|disponib|cr[ée]neau|libre|agenda|rdv|rendez-vous)/.test(t) && !/(voyant|frein|r[ée]vision|vidange|jante|polissage|esthe)/.test(t)) {
+        aiFallbackCount = 0;
+        appendAiMsg(
+          `Voici les prochains créneaux libres lus en direct dans notre agenda :${buildSlotButtons('Diagnostic / Entretien', slots)}<small class="note">Cliquez sur un horaire pour créer immédiatement la demande.</small>`
+        );
+        return;
+      }
+
+      // 4. Triage par problème connu
+      let matched = null;
+      if (/(voyant|moteur|diagnostic|valise|panne|d[ée]faut)/.test(t)) {
+        const svc = findServiceByKeywords(['diagnostic', 'valise', 'moteur']);
+        matched = {
+          advice: 'Évitez les fortes accélérations et l’autoroute si le voyant clignote.',
+          service: svc ? svc.name : 'Diagnostic électronique',
+          price: svc ? svc.price : 'À partir de 59 €'
+        };
+      } else if (/(frein|siffl|plaquette|disque|grinc)/.test(t)) {
+        const svc = findServiceByKeywords(['frein', 'diagnostic', 'révision']);
+        matched = {
+          advice: 'Réduisez votre vitesse et augmentez les distances de sécurité jusqu’au contrôle.',
+          service: svc ? svc.name : 'Contrôle freinage & sécurité',
+          price: svc ? svc.price : 'À partir de 89 € – 240 €'
+        };
+      } else if (/(r[ée]vision|vidange|entretien|filtre)/.test(t)) {
+        const svc = findServiceByKeywords(['révision', 'entretien', 'vidange']);
+        matched = {
+          advice: 'Vérifiez votre niveau d’huile avant le passage en atelier si vous roulez encore.',
+          service: svc ? svc.name : 'Révision & entretien',
+          price: svc ? svc.price : 'À partir de 149 €'
+        };
+      } else if (/(jante|pneu|esthe|esth[ée]tique|polissage|carrosserie|d[ée]tail|rayure)/.test(t)) {
+        const svc = findServiceByKeywords(t.includes('jante') || t.includes('pneu') ? ['jante', 'pneu'] : ['polissage', 'esthétique']);
+        matched = {
+          advice: 'Vous pouvez rouler normalement. Un contrôle visuel nous permettra d’affiner le rendu.',
+          service: svc ? svc.name : 'Prestation esthétique / jantes',
+          price: svc ? svc.price : 'Sur devis (estimatif 220 € – 640 €)'
+        };
+      }
+
+      if (matched) {
+        aiFallbackCount = 0;
+        appendAiMsg(
+          `<b>Conseil immédiat :</b> ${escapeHTML(matched.advice)}<br/>
+           <b>Prestation adaptée :</b> ${escapeHTML(matched.service)}<br/>
+           <b>Fourchette indicative :</b> <span style="color:#7cc2ff;font-weight:700">${escapeHTML(matched.price)}</span>
+           <small class="note">Tarif indicatif, à confirmer après contrôle en atelier.</small>
+           ${buildSlotButtons(matched.service, slots)}`
+        );
+        return;
+      }
+
+      // 5. Fallback / escalade si incompréhension
+      aiFallbackCount += 1;
+      if (aiFallbackCount >= 2) {
+        appendAiMsg(
+          `Je préfère ne pas vous induire en erreur sur ce cas précis. Pour une réponse fiable, contactez directement l'atelier :${buildEscalationCard()}`
+        );
+      } else {
+        appendAiMsg(
+          `Je n'ai pas identifié exactement votre besoin. Pouvez-vous préciser s'il s'agit d'un <b>voyant moteur</b>, de <b>freins</b>, d'une <b>révision</b> ou d'<b>esthétique/jantes</b> ?<br/>Sinon, vous pouvez joindre le garage directement :${buildEscalationCard()}`
+        );
+      }
+    }
+
+    $('#aiForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      handleAiSubmit($('#aiInput').value);
+    });
+  </script>
+</body>
+</html>
